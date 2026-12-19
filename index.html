@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#164b42"><title>Адвент-календарь</title>
+<style>
+:root{--ink:#172d2a;--green:#164b42;--cream:#fffaf0;--gold:#e5b967;--red:#a9473d}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 5%,#f7e9c9,transparent 35%),linear-gradient(145deg,#e8eee1,#f8eee0);color:var(--ink);font-family:Georgia,'Times New Roman',serif}.wrap{max-width:980px;margin:auto;padding:30px 20px 55px}.top{display:flex;justify-content:space-between;align-items:center;font:600 13px system-ui;letter-spacing:.13em;text-transform:uppercase}.brand{color:var(--green)}.top button,.modal button{border:0;border-radius:999px;padding:12px 18px;background:var(--green);color:white;cursor:pointer;font:600 14px system-ui}.hero{text-align:center;padding:35px 0 24px}.eyebrow{font:600 12px system-ui;letter-spacing:.25em;text-transform:uppercase;color:var(--red)}h1{font-size:clamp(42px,8vw,76px);line-height:.98;margin:12px 0;color:var(--green);font-weight:500}.hero p{font:16px/1.6 system-ui;color:#52645e;margin:12px auto;max-width:540px}.rule{width:75px;height:2px;background:var(--gold);margin:24px auto}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.day{position:relative;min-height:130px;border:1px solid #d5c49e;border-radius:15px;background:rgba(255,250,240,.79);box-shadow:0 6px 16px #32463b10;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.18s;color:var(--ink)}.day:hover{transform:translateY(-3px);box-shadow:0 12px 20px #32463b19}.day .num{font-size:42px;color:var(--green)}.day .label{font:12px system-ui;color:#69756b;margin-top:3px}.day.has{background:var(--green);border-color:var(--green);color:white}.day.has .num,.day.has .label{color:#fff8e9}.day.has:after{content:'▶';position:absolute;right:13px;top:10px;font:12px system-ui;color:var(--gold)}.bottom{text-align:center;padding-top:24px;color:#768078;font:12px system-ui}.modal{position:fixed;inset:0;background:#102622bf;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.open{display:flex}.box{width:min(650px,100%);background:var(--cream);padding:24px;border-radius:20px;box-shadow:0 22px 65px #0e201c60}.boxhead{display:flex;justify-content:space-between;align-items:center}.box h2{margin:0;color:var(--green);font-size:30px;font-weight:500}.close{background:transparent!important;color:var(--ink)!important;font-size:23px;padding:3px 10px!important}.frame{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#162521;margin-top:18px}.empty{text-align:center;padding:38px 10px;color:#58665f;font:15px/1.5 system-ui}.empty span{font-size:36px;display:block;margin-bottom:12px}.hint{font:12px/1.5 system-ui;color:#727b73;margin-top:14px;text-align:center}@media(max-width:600px){.wrap{padding:18px 14px 35px}.top{font-size:11px}.top button{padding:10px 13px}.hero{padding:28px 0 18px}.grid{grid-template-columns:repeat(3,1fr);gap:9px}.day{min-height:100px;border-radius:12px}.day .num{font-size:34px}.day .label{font-size:10px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">Зимняя история</div><button id="openToday">Открыть сегодня</button></header>
+<section class="hero"><div class="eyebrow">маленькое чудо каждый день</div><h1>Адвент<br>календарь</h1><p>Открывай окошко за окошком — внутри тебя ждёт новое видео и немного праздничного настроения.</p><div class="rule"></div></section>
+<section class="grid" id="grid" aria-label="Дни адвент-календаря"></section>
+<div class="bottom">Календарь работает как обычная страница в интернете.</div></main>
+<div class="modal" id="modal"><section class="box"><div class="boxhead"><h2 id="title"></h2><button class="close" id="close" aria-label="Закрыть">×</button></div><div id="content"></div><div class="hint">Если видео ещё не добавлено, загрузи его на видеохостинг и внеси ссылку в список видео в файле сайта.</div></section></div>
+<script>
+// Добавляй видео сюда: номер дня и ID ролика YouTube. Пример: 1: 'dQw4w9WgXcQ'
+// Для каждого ролика можно выбрать доступ «Доступ по ссылке».
+const VIDEO_IDS = {
+  // 1: 'ВСТАВЬ_ID_ВИДЕО',
+};
+const grid=document.querySelector('#grid');
+const modal=document.querySelector('#modal');
+function openDay(day){
+  document.querySelector('#title').textContent=day+' декабря';
+  const content=document.querySelector('#content');
+  content.replaceChildren();
+  const id=VIDEO_IDS[day];
+  if(id){
+    const frame=document.createElement('iframe');
+    frame.className='frame';
+    frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen=true;
+    frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1';
+    content.append(frame);
+  }else{
+    content.innerHTML='<div class="empty"><span>❄</span>В этом окошке пока тихо.<br>Видео появится здесь, когда ты добавишь его в список.</div>';
+  }
+  modal.classList.add('open');
+}
+for(let d=1;d<=24;d++){
+  const button=document.createElement('button');
+  button.className='day'+(VIDEO_IDS[d]?' has':'');
+  button.innerHTML='<span class="num">'+String(d).padStart(2,'0')+'</span><span class="label">декабря</span>';
+  button.addEventListener('click',()=>openDay(d));
+  grid.append(button);
+}
+document.querySelector('#openToday').addEventListener('click',()=>openDay(Math.min(24,Math.max(1,new Date().getDate()))));
+document.querySelector('#close').addEventListener('click',()=>modal.classList.remove('open'));
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+</script></body></html>
